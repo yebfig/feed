@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Philosophers quotes</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Philosophers quotes</h1>
+        <input
+          id="search"
+          class="search"
+          type="text"
+          placeholder="Search quotes…"
+          autocomplete="off"
+        />
+        <div id="status" class="status" aria-live="polite"></div>
+      </header>
+
+      <main>
+        <div id="posts" class="posts"></div>
+        <div id="sentinel"></div>
+
+        <div class="footer">
+          <button id="load-more" class="btn" type="button">Load more</button>
+        </div>
+      </main>
+    </div>
+    <script src="api.js"></script>
+    <script src="render.js"></script>
+    <script src="application.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
