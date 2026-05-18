@@ -14,8 +14,17 @@ class HTMLRenderer {
   }
 
   onSearch = (fn) => {
-    this.searchEl.addEventListener('input', (e) => fn(e.target.value))
+    let timeoutId 
+    
+    this.searchEl.addEventListener('input', (e) => {
+      clearTimeout(timeoutId) 
+      
+      timeoutId = setTimeout(() => {
+        fn(e.target.value)
+      }, 300) 
+    })
   }
+
 
   observeSentinel = (fn) => {
     this.io?.disconnect()
@@ -27,6 +36,9 @@ class HTMLRenderer {
     )
     this.io.observe(this.sentinelEl)
   }
+
+  stopObserving = () => { this.io?.disconnect() }
+
 
   setStatus = (text = '', isError = false) => {
     this.statusEl.textContent = text
@@ -42,53 +54,33 @@ class HTMLRenderer {
     this.postsEl.innerHTML = ''
   }
 
-  addPosts = (posts) => {
-    const html = posts
-      .map(
-        (p) => `
-        <article class="post">
-          <h2 class="post-title">${escapeHtml(p.work || 'Quote')}</h2>
-          <p class="post-body">${escapeHtml(p.quote || '')}</p>
-          ${p.year ? `<p class="post-body">${escapeHtml(p.year)}</p>` : ``}
-        </article>
-      `
-      )
-      .join('')
-    this.postsEl.insertAdjacentHTML('beforeend', html)
-  }
+addPosts = (posts) => {
+  const fragment = document.createDocumentFragment();
+
+  posts.forEach((p) => {
+    const article = document.createElement('article');
+    article.className = 'post';
+
+    const h2 = document.createElement('h2');
+    h2.className = 'post-title';
+    h2.textContent = p.work || 'Quote';
+    article.appendChild(h2);
+
+    const pBody = document.createElement('p');
+    pBody.className = 'post-body';
+    pBody.textContent = p.quote || '';
+    article.appendChild(pBody);
+
+    if (p.year) {
+      const pYear = document.createElement('p');
+      pYear.className = 'post-body';
+      pYear.textContent = p.year;
+      article.appendChild(pYear);
+    }
+
+    fragment.appendChild(article);
+  });
+
+  this.postsEl.appendChild(fragment);
 }
-
-class ConsoleRenderer {
-  constructor() {
-    window.loadMore = () => this.onLoadMore?.()
-  }
-
-  onLoadMore = (fn) => {
-    this.onLoadMore = fn
-  }
-
-  setStatus = (text = '', isError = false) => {
-    console.log(isError ? 'status(error):' : 'status:', text)
-  }
-
-  setLoading = (isLoading) => {
-    console.log('loading:', Boolean(isLoading))
-  }
-
-  clearPosts = () => {
-    console.clear()
-  }
-
-  addPosts = (posts) => {
-    console.log('posts:', posts)
-  }
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;')
 }

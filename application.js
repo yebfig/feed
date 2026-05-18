@@ -39,7 +39,7 @@ class App {
       const posts = await this.api.getPosts(this.page, this.query)
       this.renderer.addPosts(posts)
       this.page += 1
-      this.hasMore = posts.length > 0
+      this.hasMore = posts.length === this.api.limit
       this.renderer.setStatus(this.hasMore ? '' : 'No more posts.')
     } catch (e) {
       this.renderer.setStatus(e?.message || 'Error', true)
