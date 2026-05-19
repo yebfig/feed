@@ -3,8 +3,8 @@ class QuotesApi {
     this.baseUrl = baseUrl
     this.limit = limit
 
-    this._allQuotes = null
-    this._searchCache = new Map()
+    this.allQuotes = null
+    this.searchCache = new Map()
   }
 
   fetchJson = async (url) => {
@@ -14,21 +14,21 @@ class QuotesApi {
   }
 
   getAllQuotes = async () => {
-    if (this._allQuotes) return this._allQuotes
+    if (this.allQuotes) return this.allQuotes
     const url = `${this.baseUrl}/api/quotes`
     const data = await this.fetchJson(url)
-    this._allQuotes = Array.isArray(data) ? data : []
-    return this._allQuotes
+    this.allQuotes = Array.isArray(data) ? data : []
+    return this.allQuotes
   }
 
   searchQuotes = async (keyword) => {
     const key = String(keyword || '').trim().toLowerCase()
     if (!key) return await this.getAllQuotes()
-    if (this._searchCache.has(key)) return this._searchCache.get(key)
+    if (this.searchCache.has(key)) return this.searchCache.get(key)
     const url = `${this.baseUrl}/api/quotes/search?keyword=${encodeURIComponent(key)}`
     const data = await this.fetchJson(url)
     const list = Array.isArray(data) ? data : []
-    this._searchCache.set(key, list)
+    this.searchCache.set(key, list)
     return list
   }
 
